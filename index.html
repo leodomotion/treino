@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano 4 Dias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14151a; --surface:#1c1e26; --surface-2:#262933;
+    --accent:#ff7a30; --accent-2:#33c6b0; --warn:#e0455c;
+    --text:#f2f1ed; --text-dim:#9a9da6; --border:#2e313c;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:40px;}
+  .wrap{max-width:480px;margin:0 auto;padding:0 14px;}
+
+  .head{padding:20px 14px 12px;text-align:center;}
+  .head h1{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;margin:0;line-height:1;}
+  .head p{color:var(--text-dim);font-size:13px;margin:6px 0 0;}
+
+  details.rules{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:10px 0 12px;overflow:hidden;}
+  details.rules summary{list-style:none;padding:12px 14px;font-weight:600;font-size:14px;color:var(--accent-2);cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+  details.rules summary::-webkit-details-marker{display:none;}
+  details.rules summary::after{content:'+';font-size:18px;color:var(--text-dim);}
+  details.rules[open] summary::after{content:'−';}
+  .rules-body{padding:0 14px 14px;font-size:13px;color:var(--text-dim);line-height:1.6;}
+  .rules-body b{color:var(--text);}
+  .rules-body .row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border);}
+  .rules-body .row:first-child{border-top:none;}
+
+  .deload-bar{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+  .deload-label{display:flex;flex-direction:column;}
+  .deload-label b{font-size:14px;}
+  .deload-label span{font-size:11px;color:var(--text-dim);}
+  .switch{position:relative;width:46px;height:26px;flex:0 0 auto;}
+  .switch input{opacity:0;width:0;height:0;position:absolute;}
+  .switch-track{position:absolute;inset:0;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;cursor:pointer;transition:background .2s;}
+  .switch-track::after{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:var(--text-dim);border-radius:50%;transition:transform .2s, background .2s;}
+  .switch input:checked + .switch-track{background:rgba(224,69,92,.25);border-color:var(--warn);}
+  .switch input:checked + .switch-track::after{transform:translateX(20px);background:var(--warn);}
+
+  .deload-banner{display:none;align-items:center;gap:8px;background:rgba(224,69,92,.12);border:1px solid rgba(224,69,92,.4);color:var(--warn);font-size:12px;font-weight:600;border-radius:10px;padding:10px 12px;margin-bottom:12px;}
+  body.deload-active .deload-banner{display:flex;}
+
+  .weight-summary-tag{font-size:11px;color:var(--text-dim);font-weight:600;background:var(--surface-2);padding:2px 8px;border-radius:999px;margin-left:8px;}
+  .weight-body{padding-top:4px;}
+  .weight-form{display:flex;gap:6px;margin-bottom:10px;}
+  .weight-input-date{flex:1;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;padding:8px;font-family:'Inter',sans-serif;min-width:0;}
+  .weight-input-date::-webkit-calendar-picker-indicator{filter:invert(0.7);}
+  .weight-input-num{width:64px;flex:0 0 auto;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:8px;font-family:'Bebas Neue',sans-serif;}
+  .weight-add-btn{background:var(--accent-2);border:none;color:#0d1a17;font-weight:700;font-size:12px;border-radius:8px;padding:8px 12px;cursor:pointer;flex:0 0 auto;}
+  .weight-chart-svg{width:100%;height:100px;display:block;margin-bottom:8px;}
+  .weight-list{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto;}
+  .weight-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 8px;background:var(--surface-2);border-radius:8px;}
+  .weight-row-date{flex:1;color:var(--text-dim);}
+  .weight-row-val{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--text);}
+  .weight-del{background:none;border:none;color:var(--text-dim);font-size:16px;cursor:pointer;padding:0 4px;line-height:1;}
+
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 14px;-ms-overflow-style:none;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.5px;padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;white-space:nowrap;}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#1a1200;}
+  body.deload-active .tab.active{background:var(--warn);border-color:var(--warn);}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade .2s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .day-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;}
+  .day-meta-text h2{font-family:'Bebas Neue',sans-serif;font-size:22px;margin:0;letter-spacing:0.5px;}
+  .day-meta-text span{font-size:12px;color:var(--text-dim);font-weight:600;}
+  .reset-btn{flex:0 0 auto;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);font-size:11px;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+  .reset-btn:active{background:var(--border);}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;transition:opacity .2s, border-color .2s;}
+  .card.done{border-color:var(--accent-2);}
+  .card.done .ex-name{color:var(--text-dim);text-decoration:line-through;}
+  body.deload-active .card[data-deload-skip="1"]{display:none;}
+
+  .card-top{display:flex;align-items:flex-start;gap:10px;}
+  .ex-info{flex:1;min-width:0;}
+  .ex-name{font-weight:600;font-size:15px;line-height:1.3;}
+  .ex-tag{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:4px;display:inline-block;}
+  .ex-tag.heavy{background:rgba(255,122,48,.15);color:var(--accent);}
+  .ex-tag.iso{background:rgba(51,198,176,.15);color:var(--accent-2);}
+  .ex-tip{font-size:11.5px;color:var(--text-dim);margin-top:4px;line-height:1.45;}
+  .sets{flex:0 0 auto;font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text);white-space:nowrap;letter-spacing:0.5px;align-self:center;}
+
+  details.alt{margin-top:10px;}
+  details.alt summary{list-style:none;font-size:12px;color:var(--text-dim);cursor:pointer;font-weight:600;}
+  details.alt summary::-webkit-details-marker{display:none;}
+  details.alt summary::before{content:'⟳ ';color:var(--accent-2);}
+  .alt-list{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13px;color:var(--text-dim);}
+  .alt-list div{padding:3px 0;}
+  .alt-list b{color:var(--text);font-weight:600;}
+
+  .track-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+  .load-field{flex:1;display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;}
+  .load-field span{font-size:11px;color:var(--text-dim);font-weight:600;white-space:nowrap;}
+  .load-input{flex:1;width:100%;background:transparent;border:none;color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:0.5px;outline:none;min-width:0;}
+  .load-input::placeholder{color:var(--text-dim);font-family:'Inter',sans-serif;font-size:13px;}
+  .load-unit{font-size:11px;color:var(--text-dim);}
+
+  .check-field{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;height:44px;cursor:pointer;}
+  .check-input{position:absolute;opacity:0;width:0;height:0;}
+  .check-box{width:28px;height:28px;border-radius:8px;border:2px solid var(--border);background:var(--surface-2);display:flex;align-items:center;justify-content:center;transition:background .15s, border-color .15s;}
+  .check-input:checked + .check-box{background:var(--accent-2);border-color:var(--accent-2);}
+  .check-box::after{content:'';width:12px;height:8px;border-left:3px solid #0d1a17;border-bottom:3px solid #0d1a17;transform:rotate(-45deg) translate(1px,-1px);opacity:0;}
+  .check-input:checked + .check-box::after{opacity:1;}
+
+  .plus-note{font-size:12px;color:var(--accent-2);background:rgba(51,198,176,.1);border:1px solid rgba(51,198,176,.3);border-radius:10px;padding:10px 12px;margin-bottom:12px;}
+
+  .save-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface-2);border:1px solid var(--accent-2);color:var(--text);font-size:12px;font-weight:600;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .25s, transform .25s;pointer-events:none;z-index:50;}
+  .save-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{text-align:center;color:var(--text-dim);font-size:11px;padding:24px 14px 4px;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="head">
+    <h1>PLANO 4 DIAS</h1>
+    <p>Volume em parte superior · manutenção de pernas</p>
+  </div>
+
+  <details class="rules">
+    <summary>Regras rápidas</summary>
+    <div class="rules-body">
+      <div class="row"><span>Descanso — compostos</span><b>90–120s</b></div>
+      <div class="row"><span>Descanso — isolamento</span><b>60–90s</b></div>
+      <div class="row"><span>Progressão</span><b>bateu topo da faixa 2x → sobe carga</b></div>
+      <div class="row"><span>Deload</span><b>a cada 6–8 semanas, ~60% volume</b></div>
+      <div class="row"><span>Proteína/dia</span><b>1,8–2,2g/kg</b></div>
+      <div class="row"><span>Creatina</span><b>3–5g todo dia</b></div>
+    </div>
+  </details>
+
+  <div class="deload-bar">
+    <div class="deload-label"><b>Modo Deload</b><span>Reduz volume e some com acessórios</span></div>
+    <label class="switch">
+      <input type="checkbox" id="deload-toggle">
+      <span class="switch-track"></span>
+    </label>
+  </div>
+  <div class="deload-banner">🔻 Deload ativo — mesmas cargas, menos séries. Volte ao normal na próxima semana.</div>
+
+  <details class="rules weight-log">
+    <summary>📈 Peso corporal <span id="weight-summary" class="weight-summary-tag">sem registros</span></summary>
+    <div class="rules-body weight-body">
+      <div class="weight-form">
+        <input type="date" id="weight-date" class="weight-input-date">
+        <input type="number" id="weight-value" step="0.1" inputmode="decimal" placeholder="kg" class="weight-input-num">
+        <button id="weight-add" class="weight-add-btn" type="button">Salvar</button>
+      </div>
+      <svg id="weight-chart" viewBox="0 0 300 110" class="weight-chart-svg"></svg>
+      <div id="weight-list" class="weight-list"></div>
+    </div>
+  </details>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-day="A">DIA A</div>
+    <div class="tab" data-day="B">DIA B</div>
+    <div class="tab" data-day="C">DIA C</div>
+    <div class="tab" data-day="D">DIA D</div>
+    <div class="tab" data-day="P">PLUS</div>
+  </div>
+
+  <!-- DIA A -->
+  <div class="panel active" id="panel-A">
+    <div class="day-meta">
+      <div class="day-meta-text"><h2>Push</h2><span>Peito · Ombro · Tríceps — ~50min</span></div>
+      <button class="reset-btn" data-day="A" type="button">↺ Reiniciar checks</button>
+    </div>
+
+    <div class="card" data-ex="A1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Supino reto com halteres</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Base do volume de peito · desça até alongar bem, não bata os halteres no topo</div></div>
+        <div class="sets" data-normal="4×8-10" data-deload="2×8-10">4×8-10</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Supino máquina (pressão)</div><div><b>2.</b> Supino smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A1"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A1"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="A2">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Desenvolvimento de ombro com halteres</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Constrói ombros largos · core firme, não arqueie a lombar</div></div>
+        <div class="sets" data-normal="4×8-10" data-deload="2×8-10">4×8-10</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Desenvolvimento máquina</div><div><b>2.</b> Desenvolvimento smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A2"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A2"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="A3" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Crucifixo inclinado</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Alonga o peito sob tensão · cotovelos semiflexionados, movimento de abraço</div></div>
+        <div class="sets">3×12-15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Peck deck (voador)</div><div><b>2.</b> Crossover no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A3"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A3"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="A4">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Elevação lateral</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Largura visual do ombro · sobe até a linha do ombro, sem balançar o corpo</div></div>
+        <div class="sets" data-normal="4×12-15" data-deload="2×12-15">4×12-15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Elevação lateral no cabo</div><div><b>2.</b> Elevação lateral na máquina</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A4"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A4"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="A5">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Tríceps corda (cabo)</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Massa do tríceps · cotovelos colados no corpo, só o antebraço se move</div></div>
+        <div class="sets" data-normal="3×12-15" data-deload="2×12-15">3×12-15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Tríceps barra reta (cabo)</div><div><b>2.</b> Mergulho no banco</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A5"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A5"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="A6" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Tríceps francês (halter)</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Alonga a cabeça longa do tríceps · descida lenta e controlada</div></div>
+        <div class="sets">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Tríceps testa na barra W</div><div><b>2.</b> Tríceps coice (halter)</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="A" data-ex="A6"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="A" data-ex="A6"><span class="check-box"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA B -->
+  <div class="panel" id="panel-B">
+    <div class="day-meta">
+      <div class="day-meta-text"><h2>Pull</h2><span>Costas · Bíceps · Trapézio — ~50min</span></div>
+      <button class="reset-btn" data-day="B" type="button">↺ Reiniciar checks</button>
+    </div>
+
+    <div class="card" data-ex="B1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Puxada frente ou barra fixa</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Largura das costas (formato em V) · puxa com o cotovelo, peito aberto</div></div>
+        <div class="sets" data-normal="4×8-10" data-deload="2×8-10">4×8-10</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Puxada máquina (assistida)</div><div><b>2.</b> Remada alta no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B1"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B1"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="B2">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Remada curvada com halteres</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Espessura das costas · coluna neutra, puxa em direção ao umbigo</div></div>
+        <div class="sets" data-normal="4×8-10" data-deload="2×8-10">4×8-10</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Remada máquina</div><div><b>2.</b> Remada cavalinho</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B2"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B2"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="B3" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Remada unilateral</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Corrige assimetrias · aperta a escápula no final do movimento</div></div>
+        <div class="sets">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Remada baixa no cabo (unilateral)</div><div><b>2.</b> Remada máquina unilateral</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B3"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B3"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="B4">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Encolhimento de ombros</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Trapézio e base do pescoço · sobe reto e segura 1s no topo</div></div>
+        <div class="sets" data-normal="4×12-15" data-deload="2×12-15">4×12-15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Encolhimento na smith machine</div><div><b>2.</b> Encolhimento no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B4"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B4"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="B5">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Rosca direta com halteres</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Massa do bíceps · cotovelo fixo, sem balançar o tronco</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Rosca na barra W</div><div><b>2.</b> Rosca no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B5"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B5"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="B6" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Rosca martelo</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Espessura do braço (braquial) · pegada neutra, controla a descida</div></div>
+        <div class="sets">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Rosca martelo no cabo (corda)</div><div><b>2.</b> Rosca alternada no banco inclinado</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="B" data-ex="B6"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="B" data-ex="B6"><span class="check-box"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA C -->
+  <div class="panel" id="panel-C">
+    <div class="day-meta">
+      <div class="day-meta-text"><h2>Pernas</h2><span>Manutenção + Core — ~40min</span></div>
+      <button class="reset-btn" data-day="C" type="button">↺ Reiniciar checks</button>
+    </div>
+
+    <div class="card" data-ex="C1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Agachamento goblet</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Força geral de pernas · peso nos calcanhares, desce até o paralelo</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Leg press</div><div><b>2.</b> Agachamento na smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="C" data-ex="C1"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="C" data-ex="C1"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="C2" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Avanço (lunges)</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Trabalho unilateral e equilíbrio · joelho da frente alinhado com o pé</div></div>
+        <div class="sets">3×12/perna</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Cadeira extensora</div><div><b>2.</b> Passada no leg press unilateral</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="C" data-ex="C2"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="C" data-ex="C2"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="C3">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Cadeira flexora ou stiff</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Posterior de coxa · no stiff, desce até sentir alongar bem</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Mesa flexora</div><div><b>2.</b> Stiff na smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="C" data-ex="C3"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="C" data-ex="C3"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="C4">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Panturrilha em pé</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Amplitude completa · alonga embaixo, pausa no topo</div></div>
+        <div class="sets" data-normal="3×15-20" data-deload="2×15-20">3×15-20</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Panturrilha máquina sentado</div><div><b>2.</b> Panturrilha no leg press</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="C" data-ex="C4"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="C" data-ex="C4"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="C5">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Prancha</div><span class="ex-tag iso">Core</span><div class="ex-tip">Estabilidade do core · corpo reto, não deixe o quadril cair</div></div>
+        <div class="sets" data-normal="3×40-60s" data-deload="2×40-60s">3×40-60s</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Prancha com peso nas costas</div><div><b>2.</b> Rollout com bola suíça</div></div></details>
+      <div class="track-row"><label class="check-field" style="margin-left:auto;"><input type="checkbox" class="check-input" data-day="C" data-ex="C5"><span class="check-box"></span></label></div>
+    </div>
+
+    <div class="card" data-ex="C6" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Elevação de pernas</div><span class="ex-tag iso">Core</span><div class="ex-tip">Abdômen inferior · desce devagar, lombar apoiada no chão</div></div>
+        <div class="sets">3×15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Abdominal na máquina</div><div><b>2.</b> Abdominal no cabo (ajoelhado)</div></div></details>
+      <div class="track-row"><label class="check-field" style="margin-left:auto;"><input type="checkbox" class="check-input" data-day="C" data-ex="C6"><span class="check-box"></span></label></div>
+    </div>
+  </div>
+
+  <!-- DIA D -->
+  <div class="panel" id="panel-D">
+    <div class="day-meta">
+      <div class="day-meta-text"><h2>Upper Volume</h2><span>Braços · Ombros · Costas — ~50min</span></div>
+      <button class="reset-btn" data-day="D" type="button">↺ Reiniciar checks</button>
+    </div>
+
+    <div class="card" data-ex="D1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Desenvolvimento Arnold</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Ombro completo (3 porções) · gira os halteres na subida, sem pressa</div></div>
+        <div class="sets" data-normal="3×10" data-deload="2×10">3×10</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Desenvolvimento máquina</div><div><b>2.</b> Desenvolvimento smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D1"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D1"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D2" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Elevação lateral + posterior (superset)</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Ombro lateral + traseiro (efeito 3D) · carga leve, foco na contração</div></div>
+        <div class="sets">3×12-15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Crucifixo invertido na máquina (peck deck reverso)</div><div><b>2.</b> Elevações no cabo (superset)</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D2"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D2"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D3">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Puxada supinada</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Costas + bíceps juntos · pegada supinada ativa mais o bíceps</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Puxada máquina pegada supinada</div><div><b>2.</b> Remada baixa supinada no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D3"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D3"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D4" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Rosca concentrada</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Pico do bíceps · cotovelo travado na coxa, contração máxima</div></div>
+        <div class="sets">3×12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Rosca no banco Scott</div><div><b>2.</b> Rosca no cabo (unilateral)</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D4"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D4"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D5">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Tríceps testa</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Volume do tríceps · se o cotovelo incomodar, use a versão no cabo</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Tríceps testa no cabo</div><div><b>2.</b> Tríceps máquina</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D5"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D5"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D6">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Supino inclinado com halteres</div><span class="ex-tag heavy">Pesado</span><div class="ex-tip">Peito superior (visual de peitoral cheio) · banco a 30-45°, descida controlada</div></div>
+        <div class="sets" data-normal="3×10-12" data-deload="2×10-12">3×10-12</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Supino inclinado na máquina</div><div><b>2.</b> Supino inclinado na smith machine</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D6"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D6"><span class="check-box"></span></label>
+      </div>
+    </div>
+
+    <div class="card" data-ex="D7" data-deload-skip="1">
+      <div class="card-top">
+        <div class="ex-info"><div class="ex-name">Encolhimento com halteres</div><span class="ex-tag iso">Isolamento</span><div class="ex-tip">Reforço de trapézio · amplitude máxima, sem girar os ombros</div></div>
+        <div class="sets">3×15</div>
+      </div>
+      <details class="alt"><summary>Ver alternativas</summary><div class="alt-list"><div><b>1.</b> Encolhimento na smith machine</div><div><b>2.</b> Encolhimento no cabo</div></div></details>
+      <div class="track-row">
+        <label class="load-field"><span>Carga</span><input type="number" inputmode="decimal" class="load-input" placeholder="—" data-day="D" data-ex="D7"><span class="load-unit">kg</span></label>
+        <label class="check-field"><input type="checkbox" class="check-input" data-day="D" data-ex="D7"><span class="check-box"></span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLUS -->
+  <div class="panel" id="panel-P">
+    <div class="plus-note">Dias bônus — só se sobrar tempo numa semana. Não são meta. (Não entram no cálculo de deload)</div>
+
+    <div class="day-meta"><div class="day-meta-text"><h2>5º dia</h2><span>Braços/Ombros especialização — ~30-40min</span></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Rosca direta ou no cabo</div></div><div class="sets">3×12-15</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Rosca martelo</div></div><div class="sets">3×12-15</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Tríceps corda</div></div><div class="sets">3×12-15</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Elevação lateral</div></div><div class="sets">3×15-20</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Elevação posterior (deltoide traseiro)</div></div><div class="sets">3×15</div></div></div>
+
+    <div class="day-meta" style="margin-top:20px;"><div class="day-meta-text"><h2>6º dia</h2><span>Cardio leve + Core — ~30min</span></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Cardio moderado (esteira/elíptico/bike)</div></div><div class="sets">20min</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Prancha</div></div><div class="sets">3×40-60s</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Abdominal</div></div><div class="sets">3×15</div></div></div>
+    <div class="card"><div class="card-top"><div class="ex-info"><div class="ex-name">Elevação de perna</div></div><div class="sets">3×15</div></div></div>
+  </div>
+
+  <footer>Cargas salvas automaticamente · checks reiniciam por dia · deload não afeta cargas salvas</footer>
+</div>
+
+<div class="save-toast" id="toast">Salvo</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     CAMADA DE ARMAZENAMENTO RESILIENTE
+     Tenta window.storage (artefato Claude) → localStorage → memória.
+     Todos os métodos são async e NUNCA lançam erro pra fora.
+  ============================================================ */
+  var memStore = {};
+
+  function hasClaudeStorage(){
+    try{
+      return typeof window.storage === 'object' && window.storage !== null &&
+             typeof window.storage.get === 'function' && typeof window.storage.set === 'function';
+    }catch(e){ return false; }
+  }
+  function hasLocalStorage(){
+    try{
+      var k = '__test__' + Date.now();
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  var claudeOk = hasClaudeStorage();
+  var localOk = !claudeOk && hasLocalStorage();
+
+  function storeGet(key){
+    if(claudeOk){
+      return window.storage.get(key, false)
+        .then(function(res){ return res ? res.value : null; })
+        .catch(function(){ return null; });
+    }
+    if(localOk){
+      try{ return Promise.resolve(window.localStorage.getItem('treino:' + key)); }
+      catch(e){ return Promise.resolve(null); }
+    }
+    return Promise.resolve(memStore[key] !== undefined ? memStore[key] : null);
+  }
+
+  function storeSet(key, value){
+    if(claudeOk){
+      return window.storage.set(key, value, false)
+        .then(function(){ return true; })
+        .catch(function(){ return false; });
+    }
+    if(localOk){
+      try{ window.localStorage.setItem('treino:' + key, value); return Promise.resolve(true); }
+      catch(e){ return Promise.resolve(false); }
+    }
+    memStore[key] = value;
+    return Promise.resolve(true);
+  }
+
+  /* ============================================================
+     UTILITÁRIOS
+  ============================================================ */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1200);
+  }
+
+  function parseJSON(str, fallback){
+    if(!str) return fallback;
+    try{ var v = JSON.parse(str); return (v === null || v === undefined) ? fallback : v; }
+    catch(e){ return fallback; }
+  }
+
+  /* ============================================================
+     ABAS
+  ============================================================ */
+  var tabs = document.querySelectorAll('.tab');
+  var panels = document.querySelectorAll('.panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ t.classList.remove('active'); });
+      panels.forEach(function(p){ p.classList.remove('active'); });
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.day).classList.add('active');
+    });
+  });
+
+  /* ============================================================
+     CARGAS E CHECKS (por dia)
+     Os botões são conectados IMEDIATAMENTE — não dependem
+     do carregamento pra responder ao clique.
+  ============================================================ */
+  var DAYS = ['A','B','C','D'];
+  var cache = { A:{loads:{},checks:{}}, B:{loads:{},checks:{}}, C:{loads:{},checks:{}}, D:{loads:{},checks:{}} };
+
+  function persistDay(day){
+    storeSet('day-data:' + day, JSON.stringify(cache[day])).then(function(ok){
+      showToast(ok ? 'Salvo' : 'Erro ao salvar');
+    });
+  }
+
+  document.querySelectorAll('.load-input').forEach(function(input){
+    input.addEventListener('change', function(){
+      var day = input.dataset.day, ex = input.dataset.ex;
+      cache[day].loads[ex] = input.value;
+      persistDay(day);
+    });
+  });
+
+  document.querySelectorAll('.check-input').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      var day = cb.dataset.day, ex = cb.dataset.ex;
+      cache[day].checks[ex] = cb.checked;
+      var card = cb.closest('.card');
+      if(card){ card.classList.toggle('done', cb.checked); }
+      persistDay(day);
+    });
+  });
+
+  document.querySelectorAll('.reset-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var day = btn.dataset.day;
+      cache[day].checks = {};
+      document.querySelectorAll('.check-input[data-day="' + day + '"]').forEach(function(cb){
+        cb.checked = false;
+        var card = cb.closest('.card');
+        if(card){ card.classList.remove('done'); }
+      });
+      persistDay(day);
+      showToast('Checks reiniciados');
+    });
+  });
+
+  // Carrega dados salvos e aplica (merge no cache já existente)
+  DAYS.forEach(function(day){
+    storeGet('day-data:' + day).then(function(raw){
+      var data = parseJSON(raw, null);
+      if(!data) return;
+      // merge: valores digitados após o load não são sobrescritos
+      Object.keys(data.loads || {}).forEach(function(ex){
+        if(cache[day].loads[ex] === undefined){ cache[day].loads[ex] = data.loads[ex]; }
+      });
+      Object.keys(data.checks || {}).forEach(function(ex){
+        if(cache[day].checks[ex] === undefined){ cache[day].checks[ex] = data.checks[ex]; }
+      });
+      document.querySelectorAll('.load-input[data-day="' + day + '"]').forEach(function(input){
+        var ex = input.dataset.ex;
+        if(cache[day].loads[ex] !== undefined && input.value === ''){ input.value = cache[day].loads[ex]; }
+      });
+      document.querySelectorAll('.check-input[data-day="' + day + '"]').forEach(function(cb){
+        var ex = cb.dataset.ex;
+        if(cache[day].checks[ex] !== undefined){
+          cb.checked = !!cache[day].checks[ex];
+          var card = cb.closest('.card');
+          if(card){ card.classList.toggle('done', cb.checked); }
+        }
+      });
+    });
+  });
+
+  /* ============================================================
+     MODO DELOAD
+     Toggle conectado imediatamente; estado salvo carregado depois.
+  ============================================================ */
+  var deloadToggle = document.getElementById('deload-toggle');
+  var userTouchedDeload = false;
+
+  function applyDeload(isOn){
+    document.body.classList.toggle('deload-active', isOn);
+    document.querySelectorAll('.sets[data-deload]').forEach(function(el){
+      el.textContent = isOn ? el.dataset.deload : el.dataset.normal;
+    });
+  }
+
+  deloadToggle.addEventListener('change', function(){
+    userTouchedDeload = true;
+    applyDeload(deloadToggle.checked);
+    storeSet('deload-mode', deloadToggle.checked ? '1' : '0').then(function(ok){
+      showToast(ok ? (deloadToggle.checked ? 'Deload ativado' : 'Deload desativado') : 'Erro ao salvar');
+    });
+  });
+
+  storeGet('deload-mode').then(function(val){
+    if(userTouchedDeload) return; // usuário já mexeu, não sobrescrever
+    var isOn = (val === '1');
+    deloadToggle.checked = isOn;
+    applyDeload(isOn);
+  });
+
+  /* ============================================================
+     HISTÓRICO DE PESO CORPORAL
+  ============================================================ */
+  var weightEntries = [];
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function persistWeights(){
+    storeSet('weight-log-entries', JSON.stringify(weightEntries)).then(function(ok){
+      showToast(ok ? 'Peso salvo' : 'Erro ao salvar');
+    });
+  }
+
+  function renderWeightChart(){
+    var svg = document.getElementById('weight-chart');
+    while(svg.firstChild){ svg.removeChild(svg.firstChild); }
+    if(weightEntries.length < 2){
+      var t = document.createElementNS(SVG_NS, 'text');
+      t.setAttribute('x','150'); t.setAttribute('y','58');
+      t.setAttribute('text-anchor','middle'); t.setAttribute('fill','#9a9da6'); t.setAttribute('font-size','11');
+      t.textContent = 'Adicione ao menos 2 registros para ver o gráfico';
+      svg.appendChild(t);
+      return;
+    }
+    var sorted = weightEntries.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+    var weights = sorted.map(function(e){ return parseFloat(e.weight); });
+    var min = Math.min.apply(null, weights);
+    var max = Math.max.apply(null, weights);
+    if(min === max){ min -= 1; max += 1; }
+    var padY = 16, padX = 10, w = 300, h = 110;
+    var innerW = w - padX*2, innerH = h - padY*2;
+    var pts = sorted.map(function(e, i){
+      var x = padX + (i/(sorted.length-1)) * innerW;
+      var y = padY + innerH - ((parseFloat(e.weight) - min)/(max-min)) * innerH;
+      return [x,y];
+    });
+    var pathD = pts.map(function(p,i){ return (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    var path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', pathD);
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke','#33c6b0');
+    path.setAttribute('stroke-width','2');
+    path.setAttribute('stroke-linecap','round');
+    path.setAttribute('stroke-linejoin','round');
+    svg.appendChild(path);
+    pts.forEach(function(p){
+      var c = document.createElementNS(SVG_NS,'circle');
+      c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r','2.6');
+      c.setAttribute('fill','#33c6b0');
+      svg.appendChild(c);
+    });
+    var maxLabel = document.createElementNS(SVG_NS,'text');
+    maxLabel.setAttribute('x', padX); maxLabel.setAttribute('y', padY - 4);
+    maxLabel.setAttribute('fill','#9a9da6'); maxLabel.setAttribute('font-size','9');
+    maxLabel.textContent = max.toFixed(1) + 'kg';
+    svg.appendChild(maxLabel);
+    var minLabel = document.createElementNS(SVG_NS,'text');
+    minLabel.setAttribute('x', padX); minLabel.setAttribute('y', h - 3);
+    minLabel.setAttribute('fill','#9a9da6'); minLabel.setAttribute('font-size','9');
+    minLabel.textContent = min.toFixed(1) + 'kg';
+    svg.appendChild(minLabel);
+  }
+
+  function renderWeightList(){
+    var list = document.getElementById('weight-list');
+    list.innerHTML = '';
+    var sorted = weightEntries.slice().sort(function(a,b){ return a.date > b.date ? -1 : 1; });
+    sorted.forEach(function(entry){
+      var row = document.createElement('div');
+      row.className = 'weight-row';
+      var parts = entry.date.split('-'); // YYYY-MM-DD → DD/MM/YYYY sem risco de fuso
+      var dateLabel = parts[2] + '/' + parts[1] + '/' + parts[0];
+      var dateSpan = document.createElement('span');
+      dateSpan.className = 'weight-row-date';
+      dateSpan.textContent = dateLabel;
+      var valSpan = document.createElement('span');
+      valSpan.className = 'weight-row-val';
+      valSpan.textContent = parseFloat(entry.weight).toFixed(1) + 'kg';
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'weight-del';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', function(){
+        weightEntries = weightEntries.filter(function(e){ return e !== entry; });
+        persistWeights();
+        renderAllWeight();
+      });
+      row.appendChild(dateSpan); row.appendChild(valSpan); row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function updateWeightSummary(){
+    var summaryEl = document.getElementById('weight-summary');
+    if(!weightEntries.length){ summaryEl.textContent = 'sem registros'; return; }
+    var sorted = weightEntries.slice().sort(function(a,b){ return a.date > b.date ? -1 : 1; });
+    summaryEl.textContent = parseFloat(sorted[0].weight).toFixed(1) + 'kg';
+  }
+
+  function renderAllWeight(){
+    renderWeightChart();
+    renderWeightList();
+    updateWeightSummary();
+  }
+
+  // Preenche data de hoje
+  var dateInput = document.getElementById('weight-date');
+  var weightInput = document.getElementById('weight-value');
+  var today = new Date();
+  dateInput.value = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+
+  // Botão salvar — conectado imediatamente
+  document.getElementById('weight-add').addEventListener('click', function(){
+    var dateVal = dateInput.value;
+    var weightVal = weightInput.value;
+    if(!dateVal || !weightVal){ showToast('Preencha data e peso'); return; }
+    var num = parseFloat(weightVal);
+    if(isNaN(num) || num <= 0){ showToast('Peso inválido'); return; }
+    var existing = weightEntries.find(function(e){ return e.date === dateVal; });
+    if(existing){ existing.weight = String(num); }
+    else{ weightEntries.push({ date: dateVal, weight: String(num) }); }
+    persistWeights();
+    renderAllWeight();
+    weightInput.value = '';
+  });
+
+  // Carrega histórico salvo
+  storeGet('weight-log-entries').then(function(raw){
+    var saved = parseJSON(raw, []);
+    if(Array.isArray(saved) && saved.length){
+      // merge com registros digitados antes do load terminar
+      saved.forEach(function(e){
+        if(e && e.date && e.weight && !weightEntries.some(function(w){ return w.date === e.date; })){
+          weightEntries.push(e);
+        }
+      });
+    }
+    renderAllWeight();
+  });
+
+  // Render inicial (estado vazio até carregar)
+  renderAllWeight();
+})();
+</script>
+</body>
+</html>
